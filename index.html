@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Skillearn</title>
+  <style>
+  body{font-family: Arial; text-align:center; background:#111; color:white;}
+  button{padding:10px; margin:5px; background:orange; border:none;}
+  input{padding:8px; margin:5px;}
+  </style>
+</head>
+<body>
+
+<h2>Skillearn Wallet</h2>
+
+<input id="email" placeholder="Email"><br>
+<input id="password" placeholder="Password" type="password"><br>
+
+<button onclick="login()">Login</button>
+<button onclick="signup()">Signup</button>
+
+<h3 id="balance">Balance: 0</h3>
+
+<button onclick="addMoney()">Add Money</button>
+<button onclick="showWithdraw()">Withdraw</button>
+<button onclick="playGame()">Play Game (₹10)</button>
+
+<div id="qr" style="display:none;">
+  <p>Scan & Pay</p>
+  <img src="https://via.placeholder.com/200"><br>
+  <input id="amount" placeholder="Amount">
+  <button onclick="submitPayment()">Submit</button>
+</div>
+
+<div id="withdrawBox" style="display:none;">
+  <input id="withdrawAmount" placeholder="Amount"><br>
+  <input id="upi" placeholder="UPI ID"><br>
+  <button onclick="withdraw()">Submit Withdraw</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD9KXaSR1YlVwz53KuDI3RydYMffptleqk",
+  authDomain: "skillearn-73901.firebaseapp.com",
+  projectId: "skillearn-73901",
+  storageBucket: "skillearn-73901.firebasestorage.app",
+  messagingSenderId: "1083117330357",
+  
+  appId: "1:1083117330357:web:42fb8355c114695b5c03fc",
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+window.login = function(){
+  let email = document.getElementById("email").value;
+  let pass = document.getElementById("password").value;
+
+  signInWithEmailAndPassword(auth, email, pass)
+  .then(user => loadBalance(user.user.uid));
+}
+
+window.signup = function(){
+  let email = document.getElementById("email").value;
+  let pass = document.getElementById("password").value;
+
+  createUserWithEmailAndPassword(auth, email, pass)
+  .then(user => {
+    setDoc(doc(db, "users", user.user.uid), { balance: 0 });
+    alert("Account created");
+  });
+}
+
+function loadBalance(uid){
+  getDoc(doc(db, "users", uid)).then(docSnap=>{
+    document.getElementById("balance").innerText = "Balance: " + docSnap.data().balance;
+  });
+}
+
+window.addMoney = function(){
+  document.getElementById("qr").style.display = "block";
+}
+
+window.submitPayment = function(){
+  let amount = document.getElementById("amount").value;
+
+  addDoc(collection(db, "payments"), {
+    amount: amount,
+    status: "pending"
+  });
+
+  alert("Payment submitted");
+}
+
+window.showWithdraw = function(){
+  document.getElementById("withdrawBox").style.display = "block";
+}
+
+window.withdraw = function(){
+  let amount = document.getElementById("withdrawAmount").value;
+  let upi = document.getElementById("upi").value;
+
+  addDoc(collection(db, "withdraws"), {
+    amount: amount,
+    upi: upi,
+    status: "pending"
+  });
+
+  alert("Withdraw request sent");
+}
+
+window.playGame = async function(){
+  let uid = auth.currentUser.uid;
+  let userRef = doc(db, "users", uid);
+  let docSnap = await getDoc(userRef);
+
+  let balance = docSnap.data().balance;
+
+  if(balance < 10){
+    alert("Low balance");
+    return;
+  }
+
+  balance -= 10;
+
+  if(Math.random() < 0.5){
+    balance += 20;
+    alert("You Win ₹20");
+  } else {
+    alert("You Lose");
+  }
+
+  await setDoc(userRef, { balance: balance });
+
+  document.getElementById("balance").innerText = "Balance: " + balance;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+</head>
+<body>
+
+<h2>Admin Panel - Skillearn</h2>
+
+<input id="userid" placeholder="User ID"><br><br>
+<input id="amount" placeholder="Amount"><br><br>
+
+<button onclick="addBalance()">Add Balance</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD9KXaSR1YlVwz53KuDI3RydYMffptleqk",
+  authDomain: "skillearn-73901.firebaseapp.com",
+  projectId: "skillearn-73901",
+  storageBucket: "skillearn-73901.firebasestorage.app",
+  messagingSenderId: "1083117330357",
+  
+  appId: "1:1083117330357:web:42fb8355c114695b5c03fc",
+
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore();
+
+window.addBalance = async function(){
+  let uid = document.getElementById("userid").value;
+  let amt = Number(document.getElementById("amount").value);
+
+  const userRef = doc(db, "users", uid);
+
+  await updateDoc(userRef, {
+    balance: amt
+  });
+
+  alert("Balance Updated");
+}
+</script>
+
+</body>
+</html>
